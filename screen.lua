@@ -134,10 +134,15 @@ function MagnetsScreen:buildLayout()
         }
     end
     self.board_widget = makeWidget(1)
-    -- 10×10 (plus its clue bands) has cells of 6-7 mm.
+    -- 10×10 (plus its clue bands) has cells of 6-7 mm. The clue bands, one
+    -- on each side, stay in view.
     BoardZoom.attach(self, self.board_widget, {
         cell   = self.board_widget.cell,
         build  = makeWidget,
+        frozen = function(big) return big.grid_x, big.grid_y, big.cell, big.cell end,
+        locate = function(big, r, c)
+            return big.grid_x + (c - 1) * big.cell, big.grid_y + (r - 1) * big.cell, big.cell, big.cell
+        end,
     })
     local board_frame = FrameContainer:new{
         padding    = frame_pad,
@@ -167,7 +172,7 @@ end
 
 function MagnetsScreen:_afterMove()
     self.hint_cell = nil
-    self.board_widget:refresh()
+    self.board_widget:refresh(self)
     self:_updateUndoBtn()
     self:updateStatus()
     self:_save()
@@ -190,7 +195,7 @@ end
 function MagnetsScreen:onCheck()
     if self.board.won then return end
     local count = self.board:check()
-    self.board_widget:refresh()
+    self.board_widget:refresh(self)
     if count == 0 then
         self:updateStatus(_("No errors found!"))
     else
@@ -200,7 +205,7 @@ end
 
 function MagnetsScreen:onReveal()
     self.board:reveal()
-    self.board_widget:refresh()
+    self.board_widget:refresh(self)
     self:_updateUndoBtn()
     self:_save()
     self:updateStatus(_("Solution revealed."))

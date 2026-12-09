@@ -116,8 +116,10 @@ function MagnetsBoardWidget:onCellHold(_, ges)
     return true
 end
 
-function MagnetsBoardWidget:refresh()
-    UIManager:setDirty(self, function()
+-- `parent` is the screen: UIManager repaints top-level widgets only, so
+-- marking the board itself dirty would refresh the old pixels.
+function MagnetsBoardWidget:refresh(parent)
+    UIManager:setDirty(parent or self, function()
         return "ui", self.paint_rect or self.dimen
     end)
 end
@@ -150,6 +152,9 @@ function MagnetsBoardWidget:paintTo(bb, x, y)
 
     local inset  = math.max(2, math.floor(cell * 0.07))
     local border = math.max(2, math.floor(cell / 22))
+    -- Display setting: thick grid lines (game_display.lua, loaded by the screen).
+    local lw     = require("game_display").lineWidth
+    local frame, divider = lw(border), lw(1)
     local radius = math.floor(cell * 0.18)
     local sign_len = math.floor(cell * 0.46)
     local sign_th  = math.max(3, math.floor(cell * 0.11))
@@ -168,14 +173,14 @@ function MagnetsBoardWidget:paintTo(bb, x, y)
         if wrong then fill = C_FG
         elseif state == B.D_NEUTRAL then fill = C_NEUTRAL end
         bb:paintRoundedRect(tx, ty, tw, th, fill, radius)
-        bb:paintBorder(tx, ty, tw, th, border, C_FG, radius)
+        bb:paintBorder(tx, ty, tw, th, frame, C_FG, radius)
 
         -- A faint divider between the two halves while the tile is open.
         if state == B.D_EMPTY then
             if r1 == r2 then
-                bb:paintRect(gx + c1 * cell, ty + 3 * border, 1, th - 6 * border, C_DIVIDER)
+                bb:paintRect(gx + c1 * cell, ty + 3 * border, divider, th - 6 * border, C_DIVIDER)
             else
-                bb:paintRect(tx + 3 * border, gy + r1 * cell, tw - 6 * border, 1, C_DIVIDER)
+                bb:paintRect(tx + 3 * border, gy + r1 * cell, tw - 6 * border, divider, C_DIVIDER)
             end
         end
 

@@ -2,6 +2,23 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.4.1] - 2026-12-09
+
+### Changed
+- Picks up game-common 1.25.0: board zoom with clue bands on every side,
+  board refreshes through the screen.
+- Zoomed in, the clue bands on all four sides (and the + and − corners) stay
+  in view while the grid moves, and the view moves by whole cells
+  (game-common's `board_zoom.lua`).
+- Thick grid lines from the shared Display setting (title-bar menu →
+  Display) now reach the tile outlines and dividers. Thin grid lines draw
+  exactly as before.
+
+### Fixed
+- Taps, holds, Undo, Check and Reveal repainted the board widget alone
+  instead of the screen (a board is not a window, so only the status line
+  update made them show); `test_refresh_spec.lua` checks it.
+
 ## [1.4.0] - 2026-12-09
 
 ### Added
