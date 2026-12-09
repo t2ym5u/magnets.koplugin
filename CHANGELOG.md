@@ -2,6 +2,27 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.4.0] - 2026-12-09
+
+### Added
+- Zoom for the boards whose cells are under 7 mm (10×10): title-bar menu →
+  "Zoom in on the board" shows part of the board magnified, cells about 8 mm
+  wide; drag on the board to move the view, a grey dashed edge marks where
+  the board goes on. Taps and long presses act on the cell under the finger.
+  "Show the whole board" goes back; the choice is kept. Smaller boards are
+  unchanged.
+- Records (menu → Records): puzzles solved, best time per size and level,
+  and the streak of days with a puzzle solved. A puzzle solved with a hint
+  or with the solution shown does not count. A Daily Challenge solved is
+  reported to the Dashboard, which marks it done on the solve rather than on
+  launch.
+
+### Changed
+- Picks up game-common 1.24.0: the shared Display setting (larger text,
+  thicker grid lines, landscape controls on the left), Records and Daily
+  Challenge solves, board zoom where cells are small.
+
+
 ## [1.3.8] - 2026-12-09
 
 ### Changed

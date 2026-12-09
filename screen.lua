@@ -18,6 +18,7 @@ local _               = require("i18n")
 local T               = require("ffi/util").template
 
 local ScreenBase          = require("screen_base")
+local BoardZoom           = require("board_zoom")
 local MenuHelper          = require("menu_helper")
 local GenProgress         = require("gen_progress")
 local MagnetsBoard       = lrequire("board")
@@ -124,12 +125,20 @@ function MagnetsScreen:buildLayout()
     local frame_pad = Size.padding.large
     local budget_w, budget_h = self:getBoardBudget(title_bar, controls)
     local board_max = math.max(math.min(budget_w, budget_h) - 2 * frame_pad, 80)
-    self.board_widget = MagnetsBoardWidget:new{
-        board            = self.board,
-        max_size         = board_max,
-        cellTapCallback  = function(r, c) self:onCellTap(r, c) end,
-        cellHoldCallback = function(r, c) self:onCellHold(r, c) end,
-    }
+    local function makeWidget(scale)
+        return MagnetsBoardWidget:new{
+            board            = self.board,
+            max_size         = math.floor(board_max * scale),
+            cellTapCallback  = function(r, c) self:onCellTap(r, c) end,
+            cellHoldCallback = function(r, c) self:onCellHold(r, c) end,
+        }
+    end
+    self.board_widget = makeWidget(1)
+    -- 10×10 (plus its clue bands) has cells of 6-7 mm.
+    BoardZoom.attach(self, self.board_widget, {
+        cell   = self.board_widget.cell,
+        build  = makeWidget,
+    })
     local board_frame = FrameContainer:new{
         padding    = frame_pad,
         margin     = 0,
@@ -264,6 +273,14 @@ function MagnetsScreen:updateStatus(msg)
     ScreenBase.updateStatus(self, status)
     -- Every move, hint, undo and reveal ends here, so the bar follows the board.
     self:refreshActionBar()
+end
+
+-- Records (game-common's puzzle_stats.lua): nil until the player solves the
+-- puzzle; the time comes from the board's timer. A puzzle finished by Show
+-- solution (board.revealed) or with a hint does not count.
+function MagnetsScreen:solveRecord()
+    if not self.board.won then return nil end
+    return { size = T("%1×%1", self.board.n), level = self.board.difficulty, assisted = self.board.revealed or nil }
 end
 
 -- Reveal marks the board won, so it ends the round too.
